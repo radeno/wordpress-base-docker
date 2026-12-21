@@ -1,4 +1,4 @@
-FROM composer:2.9 AS composer
+FROM composer:2.11 AS composer
 FROM wordpress:cli-2.12-php8.4 AS wpcli
 
 FROM php:8.4-fpm-alpine
