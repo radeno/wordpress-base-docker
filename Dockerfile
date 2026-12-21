@@ -45,7 +45,9 @@ RUN set -ex; \
         mysqli \
         zip \
     ; \
-    pecl install brotli vips imagick-3.8.1; \
+    pecl install brotli imagick-3.8.1; \
+    # libvips 8.19 (Alpine 3.25) removed vips_snprintf, still used by pecl vips 1.0.13 -> map it to glib's g_snprintf
+    CFLAGS="$PHP_CFLAGS -Dvips_snprintf=g_snprintf" pecl install vips; \
     # Use igbinary or msgpack
     pecl install igbinary; \
     pecl install --configureoptions 'enable-redis-igbinary="yes" enable-redis-lz4="yes"' redis; \
