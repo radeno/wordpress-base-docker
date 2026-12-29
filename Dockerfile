@@ -124,15 +124,15 @@ ENV COMPOSER_NO_SECURITY_BLOCKING=1
 # Wordpress
 COPY --from=wpcli /usr/local/bin/wp /usr/local/bin
 
-# Make mimalloc available and preload it so php-fpm starts with it loaded.
-# Consuming projects activate it for PHP via php-fpm config:
-#   env[USE_ZEND_ALLOC] = 0   -> PHP uses system malloc (= mimalloc) instead of the Zend MM
-#   env[LD_PRELOAD]      = /usr/lib/libmimalloc.so   -> propagates mimalloc to PHP subprocesses
-# Alpine 3.25 has version 3. A preload that is missing is skipped in silence,
-# so the build has to fail when the number changes again.
-RUN ln -sf libmimalloc.so.3 /usr/lib/libmimalloc.so && test -e /usr/lib/libmimalloc.so
-
-ENV LD_PRELOAD="/usr/lib/libmimalloc.so"
+# mimalloc is off since 2026-12-29. Measured on WordPress under load, five
+# php-fpm processes: 244 MB without it, 260 MB with version 2, 330 MB with
+# version 3, at the same speed, because PHP keeps its variables in its own Zend
+# allocator. The package stays installed. To turn it on again, uncomment both.
+# The test is there because a preload that is missing is skipped in silence.
+# USE_ZEND_ALLOC=0 would give PHP's variables to mimalloc too, but memory_limit
+# stops working then and a page takes about a third more processor time.
+# RUN ln -sf libmimalloc.so.3 /usr/lib/libmimalloc.so && test -e /usr/lib/libmimalloc.so
+# ENV LD_PRELOAD="/usr/lib/libmimalloc.so"
 
 EXPOSE 9000
 CMD ["php-fpm"]
