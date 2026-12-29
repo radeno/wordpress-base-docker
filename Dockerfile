@@ -128,7 +128,9 @@ COPY --from=wpcli /usr/local/bin/wp /usr/local/bin
 # Consuming projects activate it for PHP via php-fpm config:
 #   env[USE_ZEND_ALLOC] = 0   -> PHP uses system malloc (= mimalloc) instead of the Zend MM
 #   env[LD_PRELOAD]      = /usr/lib/libmimalloc.so   -> propagates mimalloc to PHP subprocesses
-RUN ln -sf libmimalloc.so.2 /usr/lib/libmimalloc.so
+# Alpine 3.25 has version 3. A preload that is missing is skipped in silence,
+# so the build has to fail when the number changes again.
+RUN ln -sf libmimalloc.so.3 /usr/lib/libmimalloc.so && test -e /usr/lib/libmimalloc.so
 
 ENV LD_PRELOAD="/usr/lib/libmimalloc.so"
 
